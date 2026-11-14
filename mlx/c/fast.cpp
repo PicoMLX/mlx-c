@@ -670,6 +670,7 @@ extern "C" int mlx_fast_scaled_dot_product_attention(
             mlx_array_get_(keys),
             mlx_array_get_(values),
             scale,
+            /* window_size = */ -1,
             std::string(mask_mode),
             (mask_arr.ctx ? std::make_optional(mlx_array_get_(mask_arr))
                           : std::nullopt),
@@ -677,6 +678,58 @@ extern "C" int mlx_fast_scaled_dot_product_attention(
                        : std::nullopt),
             force_fused,
             mlx_stream_get_(s)));
+  } catch (std::exception& e) {
+    mlx_error(e.what());
+    return 1;
+  }
+  return 0;
+}
+// Pico fork: SDPA with per-row left padding and optional per-row KV cursors.
+// Not generated; see mlx::core::fast::scaled_dot_product_attention overloads
+// taking left_padding (and kv_offsets) in the PicoMLX/mlx fork.
+extern "C" int mlx_fast_scaled_dot_product_attention_left_padding(
+    mlx_array* res,
+    const mlx_array queries,
+    const mlx_array keys,
+    const mlx_array values,
+    float scale,
+    const char* mask_mode,
+    const mlx_array left_padding,
+    const mlx_array kv_offsets /* may be null */,
+    const mlx_stream s) {
+  try {
+    if (kv_offsets.ctx) {
+      mlx_array_set_(
+          *res,
+          mlx::core::fast::scaled_dot_product_attention(
+              mlx_array_get_(queries),
+              mlx_array_get_(keys),
+              mlx_array_get_(values),
+              scale,
+              /* window_size = */ -1,
+              std::string(mask_mode),
+              std::nullopt,
+              std::nullopt,
+              /* force_fused = */ false,
+              mlx_array_get_(left_padding),
+              mlx_array_get_(kv_offsets),
+              mlx_stream_get_(s)));
+    } else {
+      mlx_array_set_(
+          *res,
+          mlx::core::fast::scaled_dot_product_attention(
+              mlx_array_get_(queries),
+              mlx_array_get_(keys),
+              mlx_array_get_(values),
+              scale,
+              /* window_size = */ -1,
+              std::string(mask_mode),
+              std::nullopt,
+              std::nullopt,
+              /* force_fused = */ false,
+              mlx_array_get_(left_padding),
+              mlx_stream_get_(s)));
+    }
   } catch (std::exception& e) {
     mlx_error(e.what());
     return 1;
