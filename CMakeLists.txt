@@ -32,10 +32,12 @@ set(MLX_BUILD_PYTHON_BINDINGS OFF)
 if(MLX_C_USE_SYSTEM_MLX)
   find_package(MLX REQUIRED)
 else()
+  # Match the MLX v0.32.5 fork in mlx-swift. fast.cpp requires Pico's
+  # left-padding and per-row KV offset attention overloads.
   FetchContent_Declare(
     mlx
-    GIT_REPOSITORY "https://github.com/ml-explore/mlx.git"
-    GIT_TAG v0.32.4)
+    GIT_REPOSITORY "https://github.com/PicoMLX/mlx.git"
+    GIT_TAG c0b09f2d9259d129b1b673fae5cdbd839695977e)
   FetchContent_MakeAvailable(mlx)
 endif()
 
